@@ -72,9 +72,8 @@ def create_mock_predictions(features: pd.DataFrame) -> list:
     for i, (_, driver) in enumerate(features.iterrows()):
         grid_pos = driver.get('grid_position', 20)
         quali_perf = driver.get('qualifying_performance', 0.0)
-        base_prob = max(0.01, (20 - grid_pos) / 20) * 0.8
-        win_prob = base_prob + np.random.normal(0, 0.05)
-        win_prob = max(0.01, min(0.95, win_prob))
+        # Deterministic, so the same race always gives the same ranking
+        win_prob = max(0.01, (20 - grid_pos) / 20 * 0.8)
         predictions.append({
             'name': driver['driver'],
             'team': driver.get('team', 'Unknown'),

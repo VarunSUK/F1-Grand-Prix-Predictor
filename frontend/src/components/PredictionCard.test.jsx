@@ -23,7 +23,8 @@ describe('PredictionCard', () => {
 
     render(<PredictionCard prediction={mockPrediction} />);
     expect(screen.getAllByText('Max Verstappen')).toHaveLength(2);
-    expect(screen.getAllByText('85.0%')).toHaveLength(2);
+    expect(screen.getByText('Confidence: 85.0%')).toBeInTheDocument();
+    expect(screen.getByText('85.0%')).toBeInTheDocument();
     expect(screen.getByText('Lewis Hamilton')).toBeInTheDocument();
     expect(screen.getByText('Charles Leclerc')).toBeInTheDocument();
   });

@@ -2,6 +2,8 @@ export const teamNameAliases = {
   "Red Bull": "Red Bull Racing",
   "Red Bull Racing": "Red Bull Racing",
   "RB F1 Team": "RB F1 Team",
+  "RB": "RB F1 Team",
+  "Alpine": "Alpine F1 Team",
   "McLaren": "McLaren",
   "Mercedes": "Mercedes",
   "Ferrari": "Ferrari",

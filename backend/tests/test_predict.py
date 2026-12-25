@@ -67,25 +67,32 @@ def test_predict_empty_session():
     data = response.json()
     assert "detail" in data
 
+def _patch_race_features(monkeypatch, result):
+    from services.f1_data_service import F1DataService
+
+    async def fake_race_features(self, season, round_num):
+        return result
+
+    monkeypatch.setattr(F1DataService, "get_race_features", fake_race_features)
+
+
 def test_predict_partial_data(monkeypatch):
-    # Simulate partial data by patching create_mock_features and create_mock_predictions to return only one driver
-    import utils.mock_data as mock_data_module
-    original_create_mock_features = mock_data_module.create_mock_features
-    original_create_mock_predictions = mock_data_module.create_mock_predictions
-    def partial_mock_features():
-        return original_create_mock_features().head(1)  # Only one driver
-    def partial_mock_predictions(df):
-        preds = original_create_mock_predictions(df)
-        return preds[:1]  # Only one prediction
-    mock_data_module.create_mock_features = partial_mock_features
-    mock_data_module.create_mock_predictions = partial_mock_predictions
+    # A session with a single driver should still give a valid prediction
+    from utils.mock_data import create_mock_features
+    _patch_race_features(monkeypatch, (create_mock_features().head(1), 1, {"qualifying_time"}, None))
     response = client.get("/api/v1/predict/2024/1")
-    assert response.status_code == 500
+    assert response.status_code == 200
     data = response.json()
-    assert "note" in data
-    assert "Internal server error" in data["note"]
-    mock_data_module.create_mock_features = original_create_mock_features
-    mock_data_module.create_mock_predictions = original_create_mock_predictions
+    assert len(data["podium_predictions"]) == 1
+    assert "missing fields: qualifying_time" in data["note"]
+
+
+def test_features_endpoint_returns_drivers(monkeypatch):
+    from utils.mock_data import create_mock_features
+    _patch_race_features(monkeypatch, (create_mock_features(), 1, set(), None))
+    data = client.get("/api/v1/features/2024/1").json()
+    assert data["driver_count"] == 20
+    assert "grid_position" in data["columns"]
 
 
 def test_test_predict_endpoint():
@@ -106,9 +113,7 @@ def test_test_predict_endpoint():
 
 
 def test_predict_real_data():
-    import requests
-    url = "http://127.0.0.1:8000/api/v1/predict/2024/1"
-    response = requests.get(url)
+    response = client.get("/api/v1/predict/2024/1")
     assert response.status_code == 200
     data = response.json()
     # Check that the predicted_winner is not a mock name (if possible)

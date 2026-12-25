@@ -159,6 +159,11 @@ async def predict_race_winner(
             note = "Prediction is based on mock data, as no real data is available for this season."
             prediction_response["note"] = note
 
+        if not predictor.model_loaded:
+            heuristic_note = "No trained model is loaded, so this ranking is an estimate based on grid position."
+            existing_note = prediction_response.get("note")
+            prediction_response["note"] = f"{existing_note} {heuristic_note}" if existing_note else heuristic_note
+
         n_drivers = len(features_df)
         podium_predictions = to_podium(predictions, n_drivers)
         top_prediction = podium_predictions[0] if podium_predictions else {"driver": "Unknown", "probability": 0.0, "team": "Unknown", "position": 1}
@@ -344,7 +349,9 @@ async def get_race_features(
         from services.f1_data_service import F1DataService
         
         f1_service = F1DataService()
-        features_df = await f1_service.get_race_features(season, round)
+        features_df, _, _, _ = await f1_service.get_race_features(season, round)
+        if features_df is None:
+            features_df = pd.DataFrame()
         
         features_list = features_df.to_dict('records')
         

@@ -13,7 +13,7 @@ const Toast = ({ message, type = 'error', onClose, duration = 4000 }) => {
     error: 'bg-red-600 text-white',
     success: 'bg-green-600 text-white',
     info: 'bg-blue-600 text-white',
-    warning: 'bg-yellow-500 text-white',
+    warning: 'bg-yellow-400 text-gray-900',
   };
 
   return (
@@ -29,7 +29,7 @@ const Toast = ({ message, type = 'error', onClose, duration = 4000 }) => {
       <span>{message}</span>
       <button
         onClick={onClose}
-        className="ml-4 text-white hover:text-gray-200 focus:outline-none"
+        className="ml-4 hover:opacity-75 focus:outline-none"
         aria-label="Close notification"
       >
         ×

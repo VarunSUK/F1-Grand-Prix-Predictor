@@ -5,7 +5,7 @@ const FeaturePanel = ({ features, driverName, error, missingFields = [] }) => {
   const shouldReduceMotion = useReducedMotion();
   if (error) {
     return (
-      <div className="bg-white/70 backdrop-blur-md rounded-lg shadow-xl p-6 transition-all">
+      <div className="bg-white backdrop-blur-md rounded-lg shadow-xl p-6 transition-all">
         <div className="text-center text-red-600 font-semibold">⚠️ {error}</div>
       </div>
     );
@@ -13,7 +13,7 @@ const FeaturePanel = ({ features, driverName, error, missingFields = [] }) => {
   if (!features || features.length === 0) {
     return (
       <motion.div
-        className="bg-blue-50/70 backdrop-blur-md border border-blue-300 p-4 rounded-lg shadow-xl transition-all"
+        className="bg-blue-50 backdrop-blur-md border border-blue-300 p-4 rounded-lg shadow-xl transition-all"
         aria-live="polite"
         initial={shouldReduceMotion ? false : { opacity: 0, y: 40 }}
         animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
@@ -21,7 +21,7 @@ const FeaturePanel = ({ features, driverName, error, missingFields = [] }) => {
         transition={{ type: 'spring', stiffness: 80, damping: 18 }}
         tabIndex={0}
       >
-        <p className="text-center text-sm italic text-gray-500 py-4">No feature data available for this race.</p>
+        <p className="text-center text-sm italic text-gray-700 py-4">No feature data available for this race.</p>
       </motion.div>
     );
   }
@@ -79,7 +79,7 @@ const FeaturePanel = ({ features, driverName, error, missingFields = [] }) => {
 
   return (
     <motion.div
-      className="bg-blue-50/70 backdrop-blur-md border border-blue-300 p-4 rounded-lg shadow-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl focus-within:scale-[1.02] focus-within:shadow-2xl"
+      className="bg-blue-50 backdrop-blur-md border border-blue-300 p-4 rounded-lg shadow-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl focus-within:scale-[1.02] focus-within:shadow-2xl"
       aria-live="polite"
       initial={shouldReduceMotion ? false : { opacity: 0, y: 40 }}
       animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}

@@ -37,7 +37,6 @@ function handleApiError(error, context = '') {
   }
 
   if (import.meta.env.MODE === 'development') {
-    // eslint-disable-next-line no-console
     console.error(`API Error${context ? ' in ' + context : ''}:`, error);
   }
 
@@ -45,8 +44,10 @@ function handleApiError(error, context = '') {
 }
 
 // Create axios instance with base configuration
+const API_ORIGIN = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api/v1',
+  baseURL: `${API_ORIGIN}/api/v1`,
   timeout: 30000, // Increased timeout to 30 seconds
   headers: {
     'Content-Type': 'application/json',
@@ -105,7 +106,7 @@ export const f1Api = {
 
   // Get the most recent round for a season
   async getMostRecentRound(season) {
-    const races = await this.getSeasonRaces(season);
+    const races = await this.getSeasonRaces(season).catch(() => []);
     if (Array.isArray(races) && races.length > 0) {
       // Find the highest round number
       return Math.max(...races.map(r => Number(r.round)));
@@ -132,7 +133,7 @@ export const f1Api = {
   async healthCheck() {
     console.log('📡 Making health check API call');
     try {
-      const response = await axios.get('http://localhost:8000/health');
+      const response = await axios.get(`${API_ORIGIN}/health`);
       console.log('✅ Health check API response:', response.data);
       if (!response.data || response.data.status !== 'healthy') {
         throw new Error('Backend health check failed.');

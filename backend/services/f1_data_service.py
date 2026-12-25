@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 
 import os
 cache_dir = os.path.join(os.path.dirname(__file__), '..', 'cache')
+os.makedirs(cache_dir, exist_ok=True)
 fastf1.Cache.enable_cache(cache_dir)
 
 FALLBACK_EVENTS = deque(maxlen=100)
@@ -33,12 +34,13 @@ class F1DataService:
             races = []
             
             for _, race in schedule.iterrows():
-                if race['EventFormat'] == 'conventional':
+                # Round 0 is pre-season testing; sprint weekends are real rounds too
+                if race['RoundNumber'] > 0:
                     races.append({
-                        'round': race['RoundNumber'],
+                        'round': int(race['RoundNumber']),
                         'name': race['EventName'],
                         'date': race['EventDate'].strftime('%Y-%m-%d'),
-                        'circuit': race['CircuitShortName']
+                        'circuit': race['Location']
                     })
             
             return races
@@ -154,14 +156,25 @@ class F1DataService:
                     return None, 'exception'
         return None, 'unknown_error'
 
+    def _last_completed_round(self, season: int) -> Optional[int]:
+        """Latest round of the season that has race results, or None if unknown."""
+        data, err = self._jolpica_api_request(f"https://api.jolpi.ca/ergast/f1/{season}/last/results.json")
+        if err or not data:
+            return None
+        races = data.get('MRData', {}).get('RaceTable', {}).get('Races', [])
+        return int(races[0]['round']) if races else None
+
     async def get_race_features(self, season: int, round_num: int):
         try:
             self.logger.info(f"Extracting race features for {season} Round {round_num}")
-            for r in range(round_num, 0, -1):
-                self.logger.info(f"Attempting to load data for round {r}")
             driver_features = []
             partial_fields = set()
             note = None
+            r = round_num
+            last_round = self._last_completed_round(season)
+            if last_round is not None and last_round < round_num:
+                r = last_round
+                note = f"Prediction is based on data from round {r}, as no real data is available for round {round_num}."
             try:
                 base_url = "https://api.jolpi.ca/ergast/f1"
                 results_url = f"{base_url}/{season}/{r}/results.json"
@@ -202,7 +215,9 @@ class F1DataService:
                     for res in results_list:
                         features = {}
                         driver_id = res['Driver']['driverId']
-                        features['driver'] = driver_id
+                        features['driver'] = ' '.join(
+                            filter(None, [res['Driver'].get('givenName'), res['Driver'].get('familyName')])
+                        ) or driver_id
                         features['team'] = res['Constructor']['name'] if 'Constructor' in res else 'Unknown'
                         features['final_position'] = int(res.get('position', 20))
                         features['points_scored'] = float(res.get('points', 0))

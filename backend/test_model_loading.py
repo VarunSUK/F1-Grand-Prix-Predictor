@@ -2,7 +2,7 @@
 
 import sys
 import os
-from backend.models.predictor import RacePredictor
+from models.predictor import RacePredictor
 
 def test_model_loading():
     print(f"Current working directory: {os.getcwd()}")

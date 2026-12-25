@@ -58,7 +58,7 @@ const Home = () => {
 
   useEffect(() => {
     async function fetchRaces() {
-      const raceList = await f1Api.getSeasonRaces(selectedSeason);
+      const raceList = await f1Api.getSeasonRaces(selectedSeason).catch(() => []);
       setRaces(raceList);
     }
     if (selectedSeason) fetchRaces();
@@ -216,7 +216,7 @@ const Home = () => {
               background: predictHover
                 ? 'linear-gradient(90deg, #3b82f6 0%, #00eaff 100%)'
                 : 'linear-gradient(90deg, #00eaff 0%, #3b82f6 100%)',
-              color: '#fff',
+              color: '#0f172a',
               border: 'none',
               borderRadius: '0.5rem',
               boxShadow: predictHover

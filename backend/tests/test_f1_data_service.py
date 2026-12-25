@@ -149,4 +149,32 @@ def test_jolpica_required_year_parameter():
     if resp.status_code == 429:
         pytest.skip("Jolpica API rate limit exceeded (429). Skipping test.")
     # Should not be 200, should be 404 or error
-    assert resp.status_code != 200, f"Expected non-200 for missing year, got {resp.status_code}" 
+    assert resp.status_code != 200, f"Expected non-200 for missing year, got {resp.status_code}"
+
+
+def _result(name):
+    return {"position": "1", "points": "25", "status": "Finished",
+            "Driver": {"driverId": name, "givenName": "Test", "familyName": name},
+            "Constructor": {"name": "Ferrari"}}
+
+def _fake_api(last_round, requested):
+    def fake(self, url, max_retries=3, delay=2):
+        requested.append(url)
+        race = {"round": str(last_round), "Results": [_result("Driver")], "QualifyingResults": []}
+        return {"MRData": {"RaceTable": {"Races": [race]}}}, None
+    return fake
+
+def test_race_features_use_the_requested_round(monkeypatch):
+    requested = []
+    monkeypatch.setattr(F1DataService, "_jolpica_api_request", _fake_api(24, requested))
+    df, used_round, _, note = run_async(F1DataService().get_race_features(2024, 5))
+    assert used_round == 5
+    assert any("/2024/5/results.json" in url for url in requested)
+    assert note is None
+    assert df.iloc[0]["driver"] == "Test Driver"
+
+def test_race_features_fall_back_to_last_completed_round(monkeypatch):
+    monkeypatch.setattr(F1DataService, "_jolpica_api_request", _fake_api(3, []))
+    _, used_round, _, note = run_async(F1DataService().get_race_features(2025, 9))
+    assert used_round == 3
+    assert "round 3" in note

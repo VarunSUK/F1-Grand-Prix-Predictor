@@ -1,5 +1,5 @@
 import React from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { teamInfo } from '../data/teamInfo';
 import { teamNameAliases } from '../data/teamNameAliases';
 
@@ -31,7 +31,7 @@ const PredictionCard = ({ prediction, error }) => {
 
   return (
     <>
-      <div
+      <motion.div
         className="w-full max-w-2xl mx-auto shadow-lg rounded-2xl p-8 flex flex-col items-center text-center gap-2 transition-all duration-300 ease-in-out hover:scale-105 neon-card glass"
         style={{
           background: winnerInfo.color
@@ -65,10 +65,10 @@ const PredictionCard = ({ prediction, error }) => {
           </div>
           <p className="neon-text text-lg mt-2" style={{ color: '#00eaff', fontFamily: 'Orbitron, Montserrat, Arial, sans-serif', textShadow: '0 0 8px #00eaff' }}>Confidence: {(confidence * 100).toFixed(1)}%</p>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="w-full max-w-7xl mt-8 bg-white shadow-md rounded-lg overflow-x-auto mx-auto" style={{ minWidth: 700 }}>
-        <div className="p-4 sm:p-6">
+      <div className="w-full max-w-7xl mt-8 bg-white shadow-md rounded-lg overflow-x-auto mx-auto">
+        <div className="p-2 sm:p-3">
           {sortedDrivers.length === 0 ? (
             <div className="text-center text-gray-500 py-8 text-lg">🏁 No data</div>
           ) : (
@@ -83,20 +83,20 @@ const PredictionCard = ({ prediction, error }) => {
               }}
             >
               <thead
-                className="bg-[#102030] text-[#00eaff] text-xs uppercase tracking-widest font-[Orbitron,sans-serif]"
+                className="bg-[#102030] text-[#00eaff] text-xs uppercase tracking-normal font-[Orbitron,sans-serif]"
                 style={{
-                  background: 'linear-gradient(90deg, #102030 60%, #00eaff 100%)',
+                  background: '#102030',
                   color: '#00eaff',
                   textShadow: '0 0 8px #00eaff',
                   fontFamily: 'Orbitron, Montserrat, Arial, sans-serif',
                 }}
               >
                 <tr style={{ borderBottom: '2px solid #00eaff' }}>
-                  <th className="py-2 px-3">Pos</th>
-                  <th className="py-2 px-3">Driver</th>
-                  <th className="py-2 px-3">Team</th>
-                  <th className="py-2 px-3">Logo</th>
-                  <th className="py-2 px-3">Confidence</th>
+                  <th className="py-2 px-2">Pos</th>
+                  <th className="py-2 px-2">Driver</th>
+                  <th className="py-2 px-2">Team</th>
+                  <th className="py-2 px-2">Logo</th>
+                  <th className="py-2 px-2">Confidence</th>
                 </tr>
               </thead>
               <tbody>
@@ -109,11 +109,11 @@ const PredictionCard = ({ prediction, error }) => {
                       className={`hover:bg-[#102030] transition`}
                       style={{ borderLeft: `6px solid ${info.color || '#00eaff'}` }}
                     >
-                      <td className={`py-2 px-3 font-medium ${i === 0 ? 'bg-yellow-100' : i === 1 ? 'bg-gray-100' : i === 2 ? 'bg-orange-100' : ''}`}>{i + 1}</td>
-                      <td className={`py-2 px-3 ${i === 0 ? 'bg-yellow-100' : i === 1 ? 'bg-gray-100' : i === 2 ? 'bg-orange-100' : ''}`}>{driver.name || driver.driver}</td>
-                      <td className={`py-2 px-3 ${i === 0 ? 'bg-yellow-100' : i === 1 ? 'bg-gray-100' : i === 2 ? 'bg-orange-100' : ''}`}>{resolvedTeam}</td>
-                      <td className={`py-2 px-3 ${i === 0 ? 'bg-yellow-100' : i === 1 ? 'bg-gray-100' : i === 2 ? 'bg-orange-100' : ''}`}>{info.logo ? (<img src={info.logo} alt="logo" className="w-8 h-8 object-contain inline-block align-middle" style={{ maxWidth: 32, maxHeight: 32 }} />) : (<span className="text-gray-400">—</span>)}</td>
-                      <td className={`py-2 px-3 ${i === 0 ? 'bg-yellow-100' : i === 1 ? 'bg-gray-100' : i === 2 ? 'bg-orange-100' : ''}`}>{(driver.probability * 100).toFixed(1)}%</td>
+                      <td className={`py-2 px-2 font-medium ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{i + 1}</td>
+                      <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{driver.name || driver.driver}</td>
+                      <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{resolvedTeam}</td>
+                      <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{info.logo ? (<img src={info.logo} alt="logo" className="w-8 h-8 object-contain inline-block align-middle" style={{ maxWidth: 32, maxHeight: 32 }} />) : (<span className="text-gray-400">—</span>)}</td>
+                      <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{(driver.probability * 100).toFixed(1)}%</td>
                     </tr>
                   );
                 })}

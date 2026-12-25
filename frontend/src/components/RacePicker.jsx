@@ -16,14 +16,14 @@ const RacePicker = ({ selectedSeason, selectedRound, onSeasonChange, onRoundChan
         transition={{ type: 'spring', stiffness: 120, damping: 18 }}
       >
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mr-2"></div>
-        <span className="text-gray-600">Loading races...</span>
+        <span className="text-gray-300">Loading races...</span>
       </motion.div>
     );
   }
 
   if (availableRaces.length === 0) {
     return (
-      <div className="text-center text-gray-500 py-6">
+      <div className="text-center text-gray-300 py-6">
         <div>No races available for this season.</div>
       </div>
     );
@@ -31,7 +31,7 @@ const RacePicker = ({ selectedSeason, selectedRound, onSeasonChange, onRoundChan
 
   return (
     <motion.div
-      className="bg-white/70 backdrop-blur-md shadow-xl rounded-lg p-4 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl focus-within:scale-[1.02] focus-within:shadow-2xl"
+      className="bg-slate-900/70 backdrop-blur-md shadow-xl rounded-lg p-4 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl focus-within:scale-[1.02] focus-within:shadow-2xl"
       initial={shouldReduceMotion ? false : { opacity: 0, y: 40 }}
       animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
       exit={shouldReduceMotion ? {} : { opacity: 0, y: 40 }}
