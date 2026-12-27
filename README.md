@@ -88,10 +88,10 @@ Races after the bundled data are fetched from the Jolpica API.
 
 ## Data
 
-Race and qualifying results come from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1), the community successor to Ergast. This is an unofficial project and is not associated with Formula 1. Team logos belong to their owners.
+Race and qualifying results come from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1), the community successor to Ergast. The bundled copy, `backend/data/race_results.csv`, is reshaped from that data and is shared under its licence, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), which allows non-commercial use only. This is an unofficial project and is not associated with Formula 1. Team logos belong to their owners.
 
 ## Author
 
 Varun Sukhavasi · [LinkedIn](https://linkedin.com/in/varun-sukhavasi/) · [GitHub](https://github.com/VarunSUK)
 
-Code released under the [MIT License](LICENSE).
+The code is released under the [MIT License](LICENSE). The race data is not covered by it (see Data).
