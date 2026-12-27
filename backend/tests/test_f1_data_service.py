@@ -167,14 +167,22 @@ def _fake_api(last_round, requested):
 def test_race_features_use_the_requested_round(monkeypatch):
     requested = []
     monkeypatch.setattr(F1DataService, "_jolpica_api_request", _fake_api(24, requested))
-    df, used_round, _, note = run_async(F1DataService().get_race_features(2024, 5))
+    df, used_round, _, note = run_async(F1DataService().get_race_features(2027, 5))
     assert used_round == 5
-    assert any("/2024/5/results.json" in url for url in requested)
+    assert any("/2027/5/results.json" in url for url in requested)
     assert note is None
     assert df.iloc[0]["driver"] == "Test Driver"
 
 def test_race_features_fall_back_to_last_completed_round(monkeypatch):
     monkeypatch.setattr(F1DataService, "_jolpica_api_request", _fake_api(3, []))
-    _, used_round, _, note = run_async(F1DataService().get_race_features(2025, 9))
+    _, used_round, _, note = run_async(F1DataService().get_race_features(2027, 9))
     assert used_round == 3
     assert "round 3" in note
+
+
+def test_bundled_races_do_not_call_the_api(monkeypatch):
+    requested = []
+    monkeypatch.setattr(F1DataService, "_jolpica_api_request", _fake_api(24, requested))
+    df, used_round, partial, note = run_async(F1DataService().get_race_features(2025, 1))
+    assert (used_round, partial, note, requested) == (1, set(), None, [])
+    assert len(df) == 20 and df.iloc[0]["grid_position"] == 1

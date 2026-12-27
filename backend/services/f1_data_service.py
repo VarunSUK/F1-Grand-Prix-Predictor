@@ -11,6 +11,8 @@ from collections import deque
 from datetime import datetime, timedelta
 
 import os
+from services.race_history import race_features
+
 cache_dir = os.path.join(os.path.dirname(__file__), '..', 'cache')
 os.makedirs(cache_dir, exist_ok=True)
 fastf1.Cache.enable_cache(cache_dir)
@@ -165,6 +167,9 @@ class F1DataService:
         return int(races[0]['round']) if races else None
 
     async def get_race_features(self, season: int, round_num: int):
+        bundled = race_features(season, round_num)
+        if not bundled.empty:
+            return bundled, round_num, set(), None
         try:
             self.logger.info(f"Extracting race features for {season} Round {round_num}")
             driver_features = []
@@ -236,14 +241,13 @@ class F1DataService:
                             else:
                                 features['qualifying_time'] = 999.0
                                 partial_fields.add('qualifying_time')
-                            features['grid_position'] = int(quali.get('position', 20))
                         else:
                             features['qualifying_time'] = 999.0
-                            features['grid_position'] = 20
-                            partial_fields.update(['qualifying_time', 'grid_position'])
-                        features.update(self._calculate_derived_features(features))
+                            partial_fields.add('qualifying_time')
+                        # A grid of 0 is a pit lane start, behind everyone else
+                        features['grid_position'] = int(res.get('grid') or 0) or len(results_list)
                         driver_features.append(features)
-                    features_df = pd.DataFrame(driver_features)
+                    features_df = self._add_pre_race_features(pd.DataFrame(driver_features), season, r)
                     self.logger.info(f"Feature extraction complete from Jolpica. DataFrame shape: {features_df.shape}")
                     return features_df, r, partial_fields, note
             except Exception as e:
@@ -342,10 +346,9 @@ class F1DataService:
                     self.logger.warning(f"Could not extract tire data for {driver}: {e}")
                     features.update({'avg_stint_length': 20.0, 'total_pit_stops': 2, 'compound_usage': 'Medium-Hard', 'total_laps': 50})
                     driver_missing.update(['avg_stint_length', 'total_pit_stops', 'compound_usage', 'total_laps'])
-                features.update(self._calculate_derived_features(features))
                 driver_features.append(features)
                 partial_fields.update(driver_missing)
-            features_df = pd.DataFrame(driver_features)
+            features_df = self._add_qualifying_gap(pd.DataFrame(driver_features))
             self.logger.info(f"Feature extraction complete. DataFrame shape: {features_df.shape}")
             if features_df.empty and season not in (2024, 2025):
                 self.logger.warning(f"No real data found for {season} Rounds 1-{round_num}, using mock data")
@@ -438,22 +441,40 @@ class F1DataService:
                 'total_laps': 50
             }
     
-    def _calculate_derived_features(self, features: Dict) -> Dict:
-        derived = {}
-        
-        if 'qualifying_time' in features and features['qualifying_time'] != 999.0:
-            derived['qualifying_performance'] = 1.0
-        else:
-            derived['qualifying_performance'] = 0.0
-        
-        grid_pos = features.get('grid_position', 20)
-        derived['grid_position_score'] = max(0, (20 - grid_pos) / 20)
-        
-        team_quali = features.get('team', 'Unknown')
-        team_race = features.get('team_race', 'Unknown')
-        derived['team_consistency'] = 1.0 if team_quali == team_race else 0.5
-        
-        return derived 
+    @staticmethod
+    def _add_qualifying_gap(features_df: pd.DataFrame) -> pd.DataFrame:
+        """Add each driver's gap to the fastest qualifying time, in percent."""
+        if 'qualifying_time' in features_df.columns:
+            times = features_df['qualifying_time'].where(features_df['qualifying_time'] < 999.0)
+            features_df['qualifying_gap_pct'] = (times / times.min() - 1) * 100
+        return features_df
+
+    def _points_share(self, season: int, round_num: int, kind: str) -> Dict[str, float]:
+        """Championship points after the given round, as a share of the leader's."""
+        if round_num < 1:
+            return {}
+        data, err = self._jolpica_api_request(
+            f"https://api.jolpi.ca/ergast/f1/{season}/{round_num}/{kind}standings.json"
+        )
+        lists = (data or {}).get('MRData', {}).get('StandingsTable', {}).get('StandingsLists', [])
+        if err or not lists:
+            return {}
+        points = {}
+        for row in lists[0].get(f"{kind.capitalize()}Standings", []):
+            who = row['Constructor']['name'] if kind == 'constructor' else (
+                f"{row['Driver'].get('givenName', '')} {row['Driver'].get('familyName', '')}".strip()
+            )
+            points[who] = float(row.get('points', 0))
+        leader = max(points.values(), default=0)
+        return {who: value / leader for who, value in points.items()} if leader else {}
+
+    def _add_pre_race_features(self, features_df: pd.DataFrame, season: int, round_num: int) -> pd.DataFrame:
+        """Add the model features for a race that is newer than the bundled results."""
+        features_df = self._add_qualifying_gap(features_df)
+        for kind, column, name in (('driver', 'driver', 'driver_points_share'),
+                                   ('constructor', 'team', 'team_points_share')):
+            features_df[name] = features_df[column].map(self._points_share(season, round_num - 1, kind)).astype(float)
+        return features_df
 
     def _log_fallback_event(self, season, round_num, note):
         now = datetime.utcnow()

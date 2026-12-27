@@ -176,6 +176,7 @@ class RacePredictor:
         self.feature_names = []
         self.logger = logging.getLogger(__name__)
         self.model_path = model_path
+        self.last_training_season = 0
         self.lightgbm_available = True
         self.model_loaded = False
         if self.lightgbm_available:
@@ -195,6 +196,7 @@ class RacePredictor:
                 if isinstance(model_data, dict):
                     self.model = model_data.get('model')
                     self.feature_names = model_data.get('feature_names', [])
+                    self.last_training_season = model_data.get('last_training_season', 0)
                 else:
                     self.model = model_data
                 self.model_loaded = self.model is not None
@@ -237,7 +239,7 @@ class RacePredictor:
                     'win_probability': float(win_prob),
                     'grid_position': driver_info.get('grid_position', 20),
                     'qualifying_time': driver_info.get('qualifying_time', 999.0),
-                    'qualifying_performance': driver_info.get('qualifying_performance', 0.0)
+                    'qualifying_gap_pct': driver_info.get('qualifying_gap_pct')
                 })
             
             predictions.sort(key=lambda x: x['win_probability'], reverse=True)
@@ -265,8 +267,8 @@ class RacePredictor:
                 
                 missing_features = set(self.feature_names) - set(numeric_cols)
                 for feature in missing_features:
-                    features[feature] = 0
-                    self.logger.warning(f"Missing feature '{feature}', using default value 0")
+                    features[feature] = np.nan  # LightGBM treats this as unknown
+                    self.logger.warning(f"Missing feature '{feature}', treating it as unknown")
                 
                 X = features[self.feature_names]
             else:

@@ -7,7 +7,7 @@ import { f1Api } from '../api/f1Api';
 import Toast from '../components/Toast';
 
 const Home = () => {
-  const [selectedSeason, setSelectedSeason] = useState(2024);
+  const [selectedSeason, setSelectedSeason] = useState(2026);
   const [selectedRound, setSelectedRound] = useState(1);
   const [prediction, setPrediction] = useState(null);
   const [features, setFeatures] = useState([]);
@@ -15,7 +15,7 @@ const Home = () => {
   const [error, setError] = useState(null);
   const [backendStatus, setBackendStatus] = useState('unknown');
   const [races, setRaces] = useState([]);
-  const [seasons, setSeasons] = useState([2024]);
+  const [seasons, setSeasons] = useState([2026]);
   const [predictionRequested, setPredictionRequested] = useState(false);
   const [unavailableRounds, setUnavailableRounds] = useState({});
   const [toast, setToast] = useState(null);
@@ -36,7 +36,7 @@ const Home = () => {
 
   useEffect(() => {
     async function fetchSeasonsAndRaces() {
-      const years = [2021, 2022, 2023, 2024, 2025];
+      const years = [2021, 2022, 2023, 2024, 2025, 2026];
       const availableSeasons = [];
       for (const year of years) {
         try {

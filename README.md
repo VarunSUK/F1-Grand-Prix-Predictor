@@ -1,94 +1,59 @@
-# 🏎️ F1 Predictor (Full-Stack)
+# F1 Grand Prix Predictor
 
-AI-powered Grand Prix prediction web app combining machine learning with interactive data visualization. Built with a modern full-stack architecture: **FastAPI + LightGBM backend** and **React + TailwindCSS frontend**.
+Estimates each driver's chance of winning a Grand Prix from the starting grid, qualifying pace and form so far that season. Covers every race from 2021 to 2026.
 
----
+![Predicted winner of the 2026 Australian Grand Prix, with the ranking and the inputs behind it](docs/prediction.png)
 
-## 🔥 Key Features
+## Results
 
-- **Race Selection**: Choose from 2021–2025 seasons and all available races  
-- **AI Predictions**: Predict Grand Prix winners using real F1 data and ML models  
-- **Confidence Scores**: Visualize podium predictions with win probabilities  
-- **Team Insights**: Displays team logos, team colors, and driver-team affiliations  
-- **Feature Analysis**: Shows key features that contributed to predictions  
-- **Responsive UI**: Modern design, optimized for both desktop and mobile  
-- **Error Handling**: Graceful fallback with mock predictions when real data is missing  
+The model was trained on 2021 to 2024 (90 races) and tested on the 47 races of 2025 and 2026, which it had never seen:
 
----
+| | Model | Always pick pole position |
+|---|---|---|
+| Correct winner | 29 of 47 (62%) | 31 of 47 (66%) |
+| Winner among its top 3 | 96% | 91% |
+| Podium places correct | 67% | 67% |
 
-## 🧠 Machine Learning Model
+**The model does not beat picking the pole sitter as the winner.** What it adds is a probability for every driver, so a clear favourite looks different from an open race. It did better in 2026 (17 of 23) than in 2025 (12 of 24). Full numbers are in [`backend/model/metrics.json`](backend/model/metrics.json).
 
-The backend uses a trained **LightGBM** model for binary classification of race winners.
+The app says so when you pick a race from the training years, because predictions look better there than they would on a new race.
 
-### Features Used
-- `grid_position`
-- `qualifying_time`
-- `qualifying_performance`
-- `grid_position_score`
-- `team_consistency`
-- `avg_stint_length`
-- `total_pit_stops`
-- `total_laps`
+## How it works
 
-### Techniques
-- Feature engineering from FastF1 data (telemetry, qualifying, strategy)
-- Historical labeling of winners (2021–2024)
-- LightGBM model with probability normalization
-- Mock fallback predictions for unavailable races
+The model is LightGBM, and it only uses what is known before the race:
 
----
+| Input | Share of the model's decisions |
+|---|---|
+| Gap to the fastest qualifying time | 35% |
+| Points so far, compared with the leading driver | 22% |
+| Grid position | 21% |
+| Team points so far, compared with the leading team | 15% |
+| Average of the last three finishes | 7% |
 
-## 🛠️ Tech Stack
+It does not know about weather, tyres, strategy or how hard a track is to overtake on.
 
-| Layer        | Technology                  |
-|--------------|-----------------------------|
-| Frontend     | React 19, Vite, TailwindCSS |
-| Backend      | FastAPI, Python             |
-| ML Model     | LightGBM                    |
-| Data Source  | FastF1                      |
-| Utilities    | Pandas, NumPy, Joblib       |
+| Path | Contents |
+|---|---|
+| `backend/` | FastAPI service, trained model and race data |
+| `frontend/` | React app |
+| `train_model.py` | Trains and tests the model |
 
----
+## Run it locally
 
-## 🧩 Project Structure
+You need Python 3.10 to 3.12 and Node.js 18 or newer. The trained model and race data are included.
 
-```
-f1-predictor/
-├── backend/
-│   ├── main.py
-│   ├── routes/
-│   ├── services/
-│   ├── models/
-│   ├── utils/
-│   └── requirements.txt
-├── frontend/
-│   ├── components/
-│   ├── pages/
-│   ├── api/
-│   └── index.css
-├── model/
-│   └── lgbm_model.pkl
-└── README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js v18+
-- Python 3.10+
-- Backend runs at `http://localhost:8000`
-
-### Backend Setup
+**Backend**
 
 ```bash
-cd backend
+git clone https://github.com/VarunSUK/F1-Grand-Prix-Predictor.git
+cd F1-Grand-Prix-Predictor/backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app
 ```
 
-### Frontend Setup
+**Frontend** (new terminal, from the repo root), then open http://localhost:5173
 
 ```bash
 cd frontend
@@ -96,73 +61,37 @@ npm install
 npm run dev
 ```
 
-Visit: `http://localhost:5173`
-
----
-
-## 🔗 API Endpoints
-
-| Endpoint                              | Purpose                         |
-|--------------------------------------|---------------------------------|
-| `/api/v1/predict/{season}/{round}`   | Predict winner & podium         |
-| `/api/v1/features/{season}/{round}`  | Engineered driver features      |
-| `/api/v1/seasons/{season}/races`     | Available races in that season |
-| `/api/v1/model/info`                 | Metadata about model features   |
-| `/health`                            | Backend connection check        |
-
----
-
-## ✨ Styling
-
-- Team-based dynamic backgrounds (colors/logos)
-- Smooth animations on dropdowns and cards
-- TailwindCSS responsive layout
-- Shadow + scale transitions on hover/focus
-
----
-
-## 🧪 Development
+**Retrain the model** (from the repo root, with the backend environment active)
 
 ```bash
-npm run dev        # Start frontend
-uvicorn main:app   # Start backend
-npm run build      # Build frontend for production
+python train_model.py
 ```
 
----
+**Run the tests**
 
-## 🐛 Troubleshooting
+```bash
+cd backend && python -m pytest
+cd frontend && npx vitest run
+```
 
-### Common Issues
+## API
 
-- **Prediction 500 errors**: LightGBM may not be installed correctly or race data may be missing
-- **No data returned**: FastF1 may not support the selected race yet
-- **CORS problems**: Check if FastAPI includes CORS middleware
-- **Git errors**: If you're facing Git issues, try:
-  ```bash
-  git status
-  git remote -v
-  git pull origin main
-  git config --global init.defaultBranch main
-  ```
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/predict/{season}/{round}` | Winner and win chances for every driver |
+| `GET /api/v1/features/{season}/{round}` | The inputs for each driver |
+| `GET /api/v1/seasons/{season}/races` | Races in a season |
+| `GET /api/v1/model/info` | Model status |
+| `GET /health` | Service status |
 
----
+Races after the bundled data are fetched from the Jolpica API.
 
-## 🤝 Contributing
+## Data
 
-- Keep logic modular and typed  
-- Use TailwindCSS for all UI components  
-- Test across screen sizes and races  
-- Write fallback logic for all async operations  
+Race and qualifying results come from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1), the community successor to Ergast. This is an unofficial project and is not associated with Formula 1. Team logos belong to their owners.
 
----
+## Author
 
-## 📄 License
+Varun Sukhavasi · [LinkedIn](https://linkedin.com/in/varun-sukhavasi/) · [GitHub](https://github.com/VarunSUK)
 
-MIT License
-
----
-
-## ⚠️ Note
-
-> This is a single-repo full-stack project (frontend + backend + model). If running locally, make sure both frontend and backend are started separately. Some races may not have data yet; fallback predictions will be used.
+Code released under the [MIT License](LICENSE).

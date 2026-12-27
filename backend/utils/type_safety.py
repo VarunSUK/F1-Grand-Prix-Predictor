@@ -7,8 +7,8 @@ def to_python_types(obj):
         return [to_python_types(v) for v in obj]
     elif isinstance(obj, (np.integer,)):
         return int(obj)
-    elif isinstance(obj, (np.floating,)):
-        return float(obj)
+    elif isinstance(obj, (float, np.floating)):
+        return None if np.isnan(obj) else float(obj)  # NaN is not valid JSON
     elif hasattr(obj, "item") and callable(obj.item):
         # For np.float64, np.int64, etc.
         return obj.item()

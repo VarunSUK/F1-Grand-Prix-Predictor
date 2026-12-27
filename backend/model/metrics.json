@@ -1,0 +1,59 @@
+{
+  "trained_on": "2021-2024",
+  "model": {
+    "2025": {
+      "races": 24,
+      "winner_correct": 12,
+      "winner_accuracy": 0.5,
+      "winner_in_top_3": 0.958,
+      "podium_places_correct": 0.708,
+      "log_loss": 1.129
+    },
+    "2026": {
+      "races": 23,
+      "winner_correct": 17,
+      "winner_accuracy": 0.739,
+      "winner_in_top_3": 0.957,
+      "podium_places_correct": 0.638,
+      "log_loss": 0.982
+    },
+    "all_test_races": {
+      "races": 47,
+      "winner_correct": 29,
+      "winner_accuracy": 0.617,
+      "winner_in_top_3": 0.957,
+      "podium_places_correct": 0.674,
+      "log_loss": 1.057
+    }
+  },
+  "pole_position_baseline": {
+    "2025": {
+      "races": 24,
+      "winner_correct": 16,
+      "winner_accuracy": 0.667,
+      "winner_in_top_3": 0.958,
+      "podium_places_correct": 0.75
+    },
+    "2026": {
+      "races": 23,
+      "winner_correct": 15,
+      "winner_accuracy": 0.652,
+      "winner_in_top_3": 0.87,
+      "podium_places_correct": 0.594
+    },
+    "all_test_races": {
+      "races": 47,
+      "winner_correct": 31,
+      "winner_accuracy": 0.66,
+      "winner_in_top_3": 0.915,
+      "podium_places_correct": 0.674
+    }
+  },
+  "feature_importance": {
+    "grid_position": 0.208,
+    "qualifying_gap_pct": 0.348,
+    "driver_points_share": 0.22,
+    "team_points_share": 0.15,
+    "recent_finish": 0.074
+  }
+}

@@ -38,5 +38,9 @@ export const teamInfo = {
   "Kick Sauber": {
     color: "#52E252",
     logo: "/assets/teams/logos/sauber.svg"
-  }
-}; 
+  },
+  "Audi": { color: "#BB0A30" },
+  "Cadillac F1 Team": { color: "#7A7F87" },
+  "AlphaTauri": { color: "#2B4562" },
+  "Alfa Romeo": { color: "#900000" }
+};

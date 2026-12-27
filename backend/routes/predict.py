@@ -32,7 +32,7 @@ class PodiumPrediction(BaseModel):
 class KeyFeatures(BaseModel):
     qualifying_position: int = Field(..., description="Grid position for the race")
     qualifying_time: float = Field(..., description="Qualifying lap time in seconds")
-    qualifying_performance: float = Field(..., description="Normalized qualifying performance score")
+    qualifying_gap_pct: Optional[float] = Field(None, description="Gap to the fastest qualifying time, in percent")
     team: str = Field(..., description="Team name")
     model_loaded: bool = Field(..., description="Whether the ML model is loaded or using mock predictions")
 
@@ -98,7 +98,7 @@ class ModelInfo(BaseModel):
                         "key_features": {
                             "qualifying_position": 1,
                             "qualifying_time": 80.0,
-                            "qualifying_performance": 1.0,
+                            "qualifying_gap_pct": 0.0,
                             "team": "Red Bull",
                             "model_loaded": True
                         },
@@ -164,6 +164,11 @@ async def predict_race_winner(
             existing_note = prediction_response.get("note")
             prediction_response["note"] = f"{existing_note} {heuristic_note}" if existing_note else heuristic_note
 
+        elif season <= predictor.last_training_season and used_round:
+            training_note = "The model was trained on this race, so it looks more accurate here than it is on new races."
+            existing_note = prediction_response.get("note")
+            prediction_response["note"] = f"{existing_note} {training_note}" if existing_note else training_note
+
         n_drivers = len(features_df)
         podium_predictions = to_podium(predictions, n_drivers)
         top_prediction = podium_predictions[0] if podium_predictions else {"driver": "Unknown", "probability": 0.0, "team": "Unknown", "position": 1}
@@ -177,7 +182,7 @@ async def predict_race_winner(
             "key_features": {
                 "qualifying_position": predictions[0].get('grid_position', 0) if predictions else 0,
                 "qualifying_time": predictions[0].get('qualifying_time', 0.0) if predictions else 0.0,
-                "qualifying_performance": predictions[0].get('qualifying_performance', 0.0) if predictions else 0.0,
+                "qualifying_gap_pct": predictions[0].get('qualifying_gap_pct') if predictions else None,
                 "team": predictions[0].get('team', 'Unknown') if predictions else 'Unknown',
                 "model_loaded": predictor.get_model_info().get('model_loaded', False) if predictions else False
             }
@@ -274,71 +279,15 @@ async def reload_model():
 async def get_season_races(
     season: int = Path(..., ge=1950, le=2100, description="F1 season year (1950-2100)")
 ):
-    races_2024 = [
-        {"round": 1, "name": "Bahrain Grand Prix", "date": "2024-03-02"},
-        {"round": 2, "name": "Saudi Arabian Grand Prix", "date": "2024-03-09"},
-        {"round": 3, "name": "Australian Grand Prix", "date": "2024-03-24"},
-        {"round": 4, "name": "Japanese Grand Prix", "date": "2024-04-07"},
-        {"round": 5, "name": "Chinese Grand Prix", "date": "2024-04-21"},
-        {"round": 6, "name": "Miami Grand Prix", "date": "2024-05-05"},
-        {"round": 7, "name": "Emilia Romagna Grand Prix", "date": "2024-05-19"},
-        {"round": 8, "name": "Monaco Grand Prix", "date": "2024-05-26"},
-        {"round": 9, "name": "Canadian Grand Prix", "date": "2024-06-09"},
-        {"round": 10, "name": "Spanish Grand Prix", "date": "2024-06-23"},
-        {"round": 11, "name": "Austrian Grand Prix", "date": "2024-06-30"},
-        {"round": 12, "name": "British Grand Prix", "date": "2024-07-07"},
-        {"round": 13, "name": "Hungarian Grand Prix", "date": "2024-07-21"},
-        {"round": 14, "name": "Belgian Grand Prix", "date": "2024-07-28"},
-        {"round": 15, "name": "Dutch Grand Prix", "date": "2024-08-25"},
-        {"round": 16, "name": "Italian Grand Prix", "date": "2024-09-01"},
-        {"round": 17, "name": "Azerbaijan Grand Prix", "date": "2024-09-15"},
-        {"round": 18, "name": "Singapore Grand Prix", "date": "2024-09-22"},
-        {"round": 19, "name": "United States Grand Prix", "date": "2024-10-20"},
-        {"round": 20, "name": "Mexico City Grand Prix", "date": "2024-10-27"},
-        {"round": 21, "name": "São Paulo Grand Prix", "date": "2024-11-03"},
-        {"round": 22, "name": "Las Vegas Grand Prix", "date": "2024-11-23"},
-        {"round": 23, "name": "Qatar Grand Prix", "date": "2024-12-01"},
-        {"round": 24, "name": "Abu Dhabi Grand Prix", "date": "2024-12-08"}
-    ]
-    races_2025 = [
-        {"round": 1, "name": "Australian Grand Prix", "date": "2025-03-16"},
-        {"round": 2, "name": "Saudi Arabian Grand Prix", "date": "2025-03-23"},
-        {"round": 3, "name": "Bahrain Grand Prix", "date": "2025-04-06"},
-        {"round": 4, "name": "Japanese Grand Prix", "date": "2025-04-13"},
-        {"round": 5, "name": "Chinese Grand Prix", "date": "2025-04-27"},
-        {"round": 6, "name": "Miami Grand Prix", "date": "2025-05-11"},
-        {"round": 7, "name": "Emilia Romagna Grand Prix", "date": "2025-05-25"},
-        {"round": 8, "name": "Monaco Grand Prix", "date": "2025-06-01"},
-        {"round": 9, "name": "Canadian Grand Prix", "date": "2025-06-15"},
-        {"round": 10, "name": "Spanish Grand Prix", "date": "2025-06-29"},
-        {"round": 11, "name": "Austrian Grand Prix", "date": "2025-07-06"},
-        {"round": 12, "name": "British Grand Prix", "date": "2025-07-13"},
-        {"round": 13, "name": "Hungarian Grand Prix", "date": "2025-07-27"},
-        {"round": 14, "name": "Belgian Grand Prix", "date": "2025-08-03"},
-        {"round": 15, "name": "Dutch Grand Prix", "date": "2025-08-24"},
-        {"round": 16, "name": "Italian Grand Prix", "date": "2025-08-31"},
-        {"round": 17, "name": "Azerbaijan Grand Prix", "date": "2025-09-14"},
-        {"round": 18, "name": "Singapore Grand Prix", "date": "2025-09-21"},
-        {"round": 19, "name": "United States Grand Prix", "date": "2025-10-19"},
-        {"round": 20, "name": "Mexico City Grand Prix", "date": "2025-10-26"},
-        {"round": 21, "name": "São Paulo Grand Prix", "date": "2025-11-09"},
-        {"round": 22, "name": "Las Vegas Grand Prix", "date": "2025-11-22"},
-        {"round": 23, "name": "Qatar Grand Prix", "date": "2025-11-30"},
-        {"round": 24, "name": "Abu Dhabi Grand Prix", "date": "2025-12-07"}
-    ]
-    if season == 2024:
-        return {"season": season, "races": races_2024}
-    elif season == 2025:
-        return {"season": season, "races": races_2025}
-    else:
+    from services.race_history import season_races
+
+    races = season_races(season)
+    if not races:
         from services.f1_data_service import F1DataService
         f1_service = F1DataService()
-        races = await f1_service.get_race_schedule(season)
-        race_list = [
-            {"round": r["round"], "name": r["name"], "date": r["date"]}
-            for r in races
-        ]
-        return {"season": season, "races": race_list}
+        schedule = await f1_service.get_race_schedule(season)
+        races = [{"round": r["round"], "name": r["name"], "date": r["date"]} for r in schedule]
+    return {"season": season, "races": races}
 
 @router.get("/features/{season}/{round}", response_model=FeaturesResponse, summary="Get engineered features for a race", description="Get all engineered features for all drivers in a specific race.")
 async def get_race_features(

@@ -54,16 +54,12 @@ const api = axios.create({
   },
 });
 
-console.log('🔌 API client initialized with baseURL:', api.defaults.baseURL);
-
 // API functions
 export const f1Api = {
   // Get prediction for a specific race
   async getPrediction(season, round) {
-    console.log('📡 Making prediction API call:', { season, round });
     try {
       const response = await api.get(`/predict/${season}/${round}`);
-      console.log('✅ Prediction API response:', response.data);
       if (!response.data || response.data.error) {
         throw new Error('Prediction data is empty or invalid.');
       }
@@ -75,10 +71,8 @@ export const f1Api = {
 
   // Get features for a specific race
   async getFeatures(season, round) {
-    console.log('📡 Making features API call:', { season, round });
     try {
       const response = await api.get(`/features/${season}/${round}`);
-      console.log('✅ Features API response:', response.data);
       if (!response.data || response.data.error) {
         throw new Error('Features data is empty or invalid.');
       }
@@ -90,10 +84,8 @@ export const f1Api = {
 
   // Get available races for a season
   async getSeasonRaces(season) {
-    console.log('📡 Making season races API call:', { season });
     try {
       const response = await api.get(`/seasons/${season}/races`);
-      console.log('✅ Season races API response:', response.data);
       if (!response.data || response.data.error) {
         throw new Error('Season races data is empty or invalid.');
       }
@@ -116,10 +108,8 @@ export const f1Api = {
 
   // Test prediction endpoint
   async testPrediction() {
-    console.log('📡 Making test prediction API call');
     try {
       const response = await api.get('/test-predict');
-      console.log('✅ Test prediction API response:', response.data);
       if (!response.data || response.data.error) {
         throw new Error('Test prediction data is empty or invalid.');
       }
@@ -131,10 +121,8 @@ export const f1Api = {
 
   // Health check
   async healthCheck() {
-    console.log('📡 Making health check API call');
     try {
       const response = await axios.get(`${API_ORIGIN}/health`);
-      console.log('✅ Health check API response:', response.data);
       if (!response.data || response.data.status !== 'healthy') {
         throw new Error('Backend health check failed.');
       }

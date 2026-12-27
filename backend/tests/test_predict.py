@@ -95,6 +95,13 @@ def test_features_endpoint_returns_drivers(monkeypatch):
     assert "grid_position" in data["columns"]
 
 
+def test_features_endpoint_handles_the_first_race_of_a_season():
+    # Nobody has points yet, so the points shares are unknown rather than numbers
+    data = client.get("/api/v1/features/2026/1").json()
+    assert data["driver_count"] == 22
+    assert data["features"][0]["driver_points_share"] is None
+
+
 def test_test_predict_endpoint():
     # Test the /test-predict endpoint for mock prediction
     response = client.get("/api/v1/test-predict")

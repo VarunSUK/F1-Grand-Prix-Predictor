@@ -1,7 +1,11 @@
 .DS_Store
 *.pkl
+!backend/model/lgbm_model.pkl
 *.log
 __pycache__/
 *.pyc
 backend/cache/
 Miniforge3-MacOSX-arm64.sh
+node_modules/
+.venv/
+.env

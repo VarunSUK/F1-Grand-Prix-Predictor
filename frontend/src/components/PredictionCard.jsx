@@ -27,7 +27,7 @@ const PredictionCard = ({ prediction, error }) => {
   const isP1 = podium_predictions[0]?.driver === predicted_winner;
 
   const driverList = all_driver_predictions && all_driver_predictions.length > 0 ? all_driver_predictions : podium_predictions;
-  const sortedDrivers = driverList.slice().sort((a, b) => (b.probability || 0) - (a.probability || 0));
+  const sortedDrivers = driverList.slice().sort((a, b) => (b.probability || 0) - (a.probability || 0)).slice(0, 10);
 
   return (
     <>
@@ -49,7 +49,7 @@ const PredictionCard = ({ prediction, error }) => {
       >
         <div className="flex flex-col items-center w-full px-4 py-6 sm:px-6">
           {winnerInfo.logo && (
-            <img src={winnerInfo.logo} className="w-12 h-12 mb-1 object-contain" alt="team logo" style={{ maxWidth: 48, maxHeight: 48 }} />
+            <img src={winnerInfo.logo} className="mb-3 object-contain bg-white rounded-lg p-2" alt="" style={{ width: 96, height: 48 }} />
           )}
           <div className="flex items-center justify-center gap-2">
             {isP1 && <span className="text-2xl drop-shadow">🥇</span>}
@@ -96,7 +96,7 @@ const PredictionCard = ({ prediction, error }) => {
                   <th className="py-2 px-2">Driver</th>
                   <th className="py-2 px-2">Team</th>
                   <th className="py-2 px-2">Logo</th>
-                  <th className="py-2 px-2">Confidence</th>
+                  <th className="py-2 px-2">Chance</th>
                 </tr>
               </thead>
               <tbody>
@@ -112,7 +112,7 @@ const PredictionCard = ({ prediction, error }) => {
                       <td className={`py-2 px-2 font-medium ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{i + 1}</td>
                       <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{driver.name || driver.driver}</td>
                       <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{resolvedTeam}</td>
-                      <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{info.logo ? (<img src={info.logo} alt="logo" className="w-8 h-8 object-contain inline-block align-middle" style={{ maxWidth: 32, maxHeight: 32 }} />) : (<span className="text-gray-400">—</span>)}</td>
+                      <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{info.logo ? (<img src={info.logo} alt="" className="object-contain inline-block align-middle bg-white rounded p-1" style={{ width: 56, height: 32 }} />) : (<span className="text-gray-400">—</span>)}</td>
                       <td className={`py-2 px-2 ${i === 0 ? 'bg-yellow-100 text-gray-900' : i === 1 ? 'bg-gray-100 text-gray-900' : i === 2 ? 'bg-orange-100 text-gray-900' : ''}`}>{(driver.probability * 100).toFixed(1)}%</td>
                     </tr>
                   );

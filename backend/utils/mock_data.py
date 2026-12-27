@@ -59,9 +59,7 @@ def create_mock_features() -> pd.DataFrame:
             'total_pit_stops': pit_stops,
             'compound_usage': compound_usage,
             'total_laps': 50,
-            'qualifying_performance': max(0, 1.0 - (i * 0.05)),
-            'grid_position_score': max(0, (20 - grid_pos) / 20),
-            'team_consistency': 1.0
+            'qualifying_gap_pct': i * 0.375
         })
     return pd.DataFrame(mock_data)
 
@@ -71,7 +69,6 @@ def create_mock_predictions(features: pd.DataFrame) -> list:
     predictions = []
     for i, (_, driver) in enumerate(features.iterrows()):
         grid_pos = driver.get('grid_position', 20)
-        quali_perf = driver.get('qualifying_performance', 0.0)
         # Deterministic, so the same race always gives the same ranking
         win_prob = max(0.01, (20 - grid_pos) / 20 * 0.8)
         predictions.append({
@@ -80,7 +77,7 @@ def create_mock_predictions(features: pd.DataFrame) -> list:
             'grid_position': grid_pos,
             'win_probability': float(win_prob),
             'qualifying_time': driver.get('qualifying_time', 999.0),
-            'qualifying_performance': quali_perf
+            'qualifying_gap_pct': driver.get('qualifying_gap_pct')
         })
     predictions.sort(key=lambda x: x['win_probability'], reverse=True)
     total_prob = sum(p['win_probability'] for p in predictions)

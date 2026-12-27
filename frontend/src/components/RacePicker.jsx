@@ -85,7 +85,7 @@ const RacePicker = ({ selectedSeason, selectedRound, onSeasonChange, onRoundChan
           >
             {availableRaces.map((race) => (
               <option key={race.round} value={race.round} aria-selected={selectedRound === race.round}>
-                Round {race.round}: {race.name}
+                R{race.round}: {race.name}
                 {unavailableSet.has(race.round) ? ' (Unavailable)' : ''}
               </option>
             ))}
